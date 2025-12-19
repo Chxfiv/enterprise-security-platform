@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">Encryption &amp; Decryption</h2>
+<p style="color:#94a3b8;">Encrypt and decrypt text. Key is generated for you; keep it safe to decrypt later.</p>
+
+<form id="encryptForm">
+  <label>Plaintext</label>
+  <textarea id="plain" rows="3" placeholder="Enter text to encrypt"></textarea>
+  <div class="row">
+    <button type="button" id="encryptBtn">Encrypt</button>
+    <button type="button" class="secondary" id="decryptBtn">Decrypt</button>
+  </div>
+  <label>Ciphertext</label>
+  <textarea id="cipher" rows="3" placeholder="Encrypted output"></textarea>
+  <label>Key</label>
+  <input id="key" placeholder="Will be filled on encrypt; paste to decrypt" />
+</form>
+<pre id="encryptResult"></pre>
+
+<h3>Need file encryption?</h3>
+<p style="color:#94a3b8;">Send a file via POST to <code>/files/encrypt</code> (form-data field <code>file</code>). Response is a <code>.enc</code> download.</p>
+
+<script>
+async function postJSON(url, data) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = await res.json();
+  if (!res.ok) throw body;
+  return body;
+}
+
+document.getElementById("encryptBtn").onclick = async () => {
+  const content = document.getElementById("plain").value;
+  if (!content) return alert("Enter plaintext");
+  try {
+    const resp = await postJSON("/data/encrypt", { content });
+    document.getElementById("cipher").value = resp.ciphertext;
+    document.getElementById("key").value = resp.key;
+    document.getElementById("encryptResult").textContent = JSON.stringify(resp, null, 2);
+  } catch (e) {
+    document.getElementById("encryptResult").textContent = JSON.stringify(e, null, 2);
+  }
+};
+
+document.getElementById("decryptBtn").onclick = async () => {
+  const ciphertext = document.getElementById("cipher").value;
+  const key = document.getElementById("key").value;
+  if (!ciphertext || !key) return alert("Need ciphertext and key");
+  try {
+    const resp = await postJSON("/data/decrypt", { ciphertext, key });
+    document.getElementById("plain").value = resp.plaintext;
+    document.getElementById("encryptResult").textContent = JSON.stringify(resp, null, 2);
+  } catch (e) {
+    document.getElementById("encryptResult").textContent = JSON.stringify(e, null, 2);
+  }
+};
+</script>
+{% endblock %}
+

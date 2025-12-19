@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title or "Security Platform" }}</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #0b1220;
+        --primary: #6366f1;
+        --secondary: #22d3ee;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --danger: #fca5a5;
+        --success: #bbf7d0;
+        --warning: #fde68a;
+        --info: #bfdbfe;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at 20% 20%, #1e293b 0, #0f172a 35%, #0b1220 100%);
+        color: var(--text);
+        padding: 24px;
+      }
+      a { color: var(--secondary); text-decoration: none; }
+      .shell {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .card {
+        background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(34,211,238,0.08));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+      input, select, button, textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 6px 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #0b1220;
+        color: var(--text);
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: 2px solid var(--secondary);
+        border-color: var(--secondary);
+      }
+      button {
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #0b1220;
+        border: none;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+      }
+      button:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(34,211,238,0.25); }
+      button.secondary {
+        background: linear-gradient(135deg, #64748b, #94a3b8);
+        color: #0b1220;
+      }
+      .link { color: var(--secondary); text-decoration: none; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .row > * { flex: 1; min-width: 220px; }
+      .flash { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--border); }
+      .flash.info { background: rgba(191,219,254,0.12); color: #dbeafe; }
+      .flash.success { background: rgba(187,247,208,0.12); color: #bbf7d0; }
+      .flash.warning { background: rgba(253,230,138,0.12); color: #fde68a; }
+      .flash.danger { background: rgba(252,165,165,0.12); color: #fecdd3; }
+      pre { background: #0b1220; padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; }
+      nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
+      .pill {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #0b1220;
+        color: var(--text);
+        font-weight: 600;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      }
+      .pill:hover { border-color: var(--secondary); color: var(--secondary); }
+      header h1 { margin: 0; font-size: 22px; }
+      header small { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="card" style="margin-bottom: 10px;">
+        <header style="margin-bottom: 10px;">
+          <h1>Enterprise Security Audit &amp; Compliance Platform</h1>
+          <small>Demo – Auth, MFA, RBAC, Encryption, DLP, Firewall &amp; Audit</small>
+        </header>
+        {% if current_user.is_authenticated %}
+          <nav>
+            <a class="pill" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a class="pill" href="{{ url_for('main.encrypt_ui') }}">Encrypt</a>
+            <a class="pill" href="{{ url_for('main.dlp_ui') }}">DLP</a>
+            {% if current_user.role == 'admin' %}
+              <a class="pill" href="{{ url_for('main.firewall_ui') }}">Firewall</a>
+              <a class="pill" href="{{ url_for('main.audit_ui') }}">Audit Logs</a>
+            {% endif %}
+            <a class="pill" href="{{ url_for('auth.logout') }}">Logout</a>
+          </nav>
+        {% endif %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </body>
+</html>
+

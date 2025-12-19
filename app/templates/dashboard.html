@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row" style="align-items: center; margin-bottom: 8px;">
+  <div><h2 style="margin:0;">Welcome {{ user.name or user.email }}</h2><p style="margin:4px 0;color:#94a3b8;">Role: {{ user.role }}</p></div>
+</div>
+
+<div class="row">
+  <div class="card" style="flex:1;">
+    <h3>Encryption &amp; Decryption</h3>
+    <p style="color:#94a3b8;">Protect data with symmetric encryption for text and files.</p>
+    <a class="pill" href="{{ url_for('main.encrypt_ui') }}">Open Encrypt</a>
+  </div>
+  <div class="card" style="flex:1;">
+    <h3>DLP Inspection</h3>
+    <p style="color:#94a3b8;">Scan text for sensitive patterns using active DLP policies.</p>
+    <a class="pill" href="{{ url_for('main.dlp_ui') }}">Open DLP</a>
+  </div>
+</div>
+
+{% if user.role == 'admin' %}
+<div class="row">
+  <div class="card" style="flex:1;">
+    <h3>Firewall Simulator</h3>
+    <p style="color:#94a3b8;">Test rule matches and allow/deny decisions for given flows.</p>
+    <a class="pill" href="{{ url_for('main.firewall_ui') }}">Open Firewall</a>
+  </div>
+  <div class="card" style="flex:1;">
+    <h3>Audit Logs</h3>
+    <p style="color:#94a3b8;">Review recent authentication and sensitive action logs.</p>
+    <a class="pill" href="{{ url_for('main.audit_ui') }}">Open Audit Logs</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+

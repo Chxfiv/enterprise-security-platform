@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">Firewall Simulator (Admin)</h2>
+<p style="color:#94a3b8;">Test rule matches and allow/deny decisions for given flows.</p>
+
+<form id="fwForm">
+  <div class="row">
+    <input id="fwSource" placeholder="Source IP (e.g., 1.1.1.1)" />
+    <input id="fwDest" placeholder="Destination (default internal)" />
+  </div>
+  <div class="row">
+    <input id="fwPort" placeholder="Port (e.g., 22)" />
+    <input id="fwProto" placeholder="Protocol (tcp/udp)" value="tcp" />
+  </div>
+  <button type="button" id="fwBtn">Test Rule</button>
+</form>
+<pre id="fwResult"></pre>
+
+<script>
+const fwBtn = document.getElementById("fwBtn");
+if (fwBtn) {
+  fwBtn.onclick = async () => {
+    const source = document.getElementById("fwSource").value;
+    const destination = document.getElementById("fwDest").value || "internal";
+    const port = document.getElementById("fwPort").value;
+    const protocol = document.getElementById("fwProto").value || "tcp";
+    const qs = new URLSearchParams({ source, destination, port, protocol }).toString();
+    try {
+      const res = await fetch(`/admin/firewall/test?${qs}`);
+      const body = await res.json();
+      document.getElementById("fwResult").textContent = JSON.stringify(body, null, 2);
+    } catch (e) {
+      document.getElementById("fwResult").textContent = JSON.stringify(e, null, 2);
+    }
+  };
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">Audit Logs (Admin)</h2>
+<p style="color:#94a3b8;">View the last 50 authentication and sensitive action logs.</p>
+<button type="button" id="auditBtn">Load Audit Logs</button>
+<pre id="auditResult"></pre>
+
+<script>
+const auditBtn = document.getElementById("auditBtn");
+if (auditBtn) {
+  auditBtn.onclick = async () => {
+    try {
+      const res = await fetch("/audit/logs");
+      const body = await res.json();
+      document.getElementById("auditResult").textContent = JSON.stringify(body, null, 2);
+    } catch (e) {
+      document.getElementById("auditResult").textContent = JSON.stringify(e, null, 2);
+    }
+  };
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Login</h2>
+<p style="font-size: 14px; color:#4b5563; margin-top:-4px;">
+  Default admin for demo: <strong>admin@example.com</strong> / <strong>Admin@123</strong>
+  (you can also register your own user).
+  After submitting, you will see an OTP message on this page.
+</p>
+<form method="post">
+  <label>Email</label>
+  <input name="email" type="email" required />
+  <label>Password</label>
+  <input name="password" id="password" type="password" required />
+  <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+    <input type="checkbox" style="width:auto;margin:0;" onclick="document.getElementById('password').type=this.checked?'text':'password';">
+    Show password
+  </label>
+  <button type="submit">Send OTP</button>
+</form>
+<p>Need an account? <a class="link" href="{{ url_for('auth.register') }}">Register</a></p>
+{% endblock %}
+

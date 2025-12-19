@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">DLP Inspection</h2>
+<p style="color:#94a3b8;">Check text against active DLP regex policies and see if it’s blocked.</p>
+
+<form id="dlpForm">
+  <label>Content</label>
+  <textarea id="dlpContent" rows="4" placeholder="Paste text to inspect"></textarea>
+  <button type="button" id="dlpBtn">Run DLP Check</button>
+</form>
+<pre id="dlpResult"></pre>
+
+<script>
+async function postJSON(url, data) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = await res.json();
+  if (!res.ok) throw body;
+  return body;
+}
+
+document.getElementById("dlpBtn").onclick = async () => {
+  const content = document.getElementById("dlpContent").value;
+  try {
+    const resp = await postJSON("/dlp/check", { content });
+    document.getElementById("dlpResult").textContent = JSON.stringify(resp, null, 2);
+  } catch (e) {
+    document.getElementById("dlpResult").textContent = JSON.stringify(e, null, 2);
+  }
+};
+</script>
+{% endblock %}
+
